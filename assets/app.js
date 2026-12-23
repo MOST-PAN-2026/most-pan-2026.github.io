@@ -66,13 +66,21 @@
   const COLORS = ["c1", "c2"];
   const shortDate = (ev) => ev.dateLabel.replace(/^\w+, /, "").replace(/ (\w{3})\w* \d{4}$/, " $1");
 
+  // Links under the title: slides, then video. Either one may be missing.
+  const linksHtml = (t) => {
+    const links = [["slides", t.slides], ["video", t.video]]
+      .filter(([, url]) => url)
+      .map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${label}${NEW_TAB}</a>`);
+    return links.length ? `<p class="talk-slides">${links.join(" &nbsp; ")}</p>` : "";
+  };
+
   const talkHtml = (t) => `
     <article class="talk" id="talk-${slug(t.speaker)}">
       ${photoLink(t)}
       <div>
         ${t.time ? `<p class="talk-time">${esc(t.time)}</p>` : ""}
         <h4 class="talk-title">${t.title ? esc(t.title) : '<span class="tba">Title to be announced</span>'}</h4>
-        ${t.slides ? `<p class="talk-slides"><a href="${esc(t.slides)}" target="_blank" rel="noopener">slides${NEW_TAB}</a></p>` : ""}
+        ${linksHtml(t)}
         <p class="talk-who"><strong>${nameLink(t)}</strong>${t.affiliation ? `, ${esc(t.affiliation)}` : ""}</p>
         ${t.bio ? `<p class="talk-bio">${esc(t.bio)}</p>` : ""}
         ${t.abstract ? `<details><summary>abstract</summary><div class="note">${richText(t.abstract)}</div></details>` : ""}
